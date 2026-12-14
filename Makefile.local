@@ -1,0 +1,19 @@
+# Extra targets (included by the coq_makefile-generated Makefile).
+
+# Consistency smoke test (HANDOFF §6): compiles iff no attempt derives False.
+# About a minute.  Passing is reassurance, not a consistency proof.
+smoke: all
+	$(COQC) -Q src SystemE tests/ConsistencySmoke.v
+
+.PHONY: smoke
+
+# Analytic model of the axioms (HANDOFF §6, level 2).  Lives in model/,
+# uses Coq's Reals, is NOT in _CoqProject and is never imported by src/.
+# Prints Print Assumptions for the finished instances.
+MODEL_FLAGS = -Q src SystemE -Q model SystemEModel
+MODEL_FILES = model/Geom.v model/Diag.v model/Constr.v model/R2.v model/Angle.v model/Transfer.v model/Superp.v model/Consistency.v model/BookV.v model/Arcs.v
+
+model: all
+	@for f in $(MODEL_FILES); do echo "COQC $$f"; $(COQC) $(MODEL_FLAGS) $$f || exit 1; done
+
+.PHONY: model

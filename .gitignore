@@ -1,0 +1,25 @@
+# Coq/Rocq build artifacts
+*.vo
+*.vok
+*.vos
+*.glob
+*.aux
+.*.aux
+*.d
+.*.d
+*.cache
+.lia.cache
+.nia.cache
+.coqdeps.d
+Makefile
+Makefile.conf
+.Makefile.d
+.Makefile.coq.d
+CoqMakefile.conf
+*.cmi
+*.cmo
+*.cmx
+*.cmxs
+*.o
+# opam local switch link
+_opam
