@@ -196,3 +196,5 @@ End Prop45.
 Print Assumptions p45_merge.
 Print Assumptions proposition_45.
 Print Assumptions proposition_45_figure.
+Print Assumptions nondeg_form_triangle.
+Print Assumptions p45_list.

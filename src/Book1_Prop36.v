@@ -3,7 +3,8 @@
     "Parallelograms which are on equal bases and in the same parallels
     equal one another."
 
-    Port of LeanEuclid's Book/Prop36.lean: join be and ch; eh equals fg
+    Port of LeanEuclid's Book/Prop36.lean, step for step, with the
+    deviations below: join be and ch; eh equals fg
     (I.34), hence bc; so be and ch are equal and parallel (I.33), ebch is
     a parallelogram, and I.35 (in the form 35', on the base bc and on the
     base eh) gives abcd = ebch = efgh.  As LeanEuclid's 36', split on

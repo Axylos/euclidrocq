@@ -223,3 +223,10 @@ Print Assumptions sq_on_unique.
 Print Assumptions sq_on_sym.
 Print Assumptions sq_on_eq.
 Print Assumptions sq_on_inj.
+Print Assumptions sq_on_intro.
+Print Assumptions p46_square.
+Print Assumptions square_pgram.
+Print Assumptions sq_half.
+Print Assumptions sq_tri_eq.
+Print Assumptions square_flip.
+Print Assumptions sq_lt.

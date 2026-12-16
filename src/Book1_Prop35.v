@@ -3,7 +3,8 @@
     "Parallelograms which are on the same base and in the same parallels
     equal one another."
 
-    Port of LeanEuclid's Book/Prop35.lean: ad = bc = ef (I.34), so
+    Port of LeanEuclid's Book/Prop35.lean, step for step, with the
+    deviations below: ad = bc = ef (I.34), so
     ae = df; the angles eab and fdc are equal (I.29, exterior angle); so
     the triangles eab and fdc are equal (I.4).  LeanEuclid then closes
     the area step with its SMT [euclid_finish], whose theory contains the

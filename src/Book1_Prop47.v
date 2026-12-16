@@ -18,7 +18,7 @@
     [euclid_finish] find by themselves:
       - the "missed by Euclid" facts (the angles at b and c are acute,
         I.17; d is on c's side of ab and off ab, e on b's side of ac):
-        here one lemma, [right_obtuse_split], used four times: when the
+        here one lemma, [right_acute_sum], used four times: when the
         angle abf is right, the angle abc acute, and c, f on opposite
         sides of ab, then a is inside the angle fbc (and the angle fbc
         is the angle fba with abc).  Its proof uses I.13, the transfer
@@ -65,7 +65,7 @@ Open Scope mag_scope.
 
 (** The angle abf is right and abc acute, with c and f on opposite sides
     of ab: then a is inside the angle fbc. *)
-Lemma right_obtuse_split : forall (a b c f : Point) (AB BC BF : Line),
+Lemma right_acute_sum : forall (a b c f : Point) (AB BC BF : Line),
   distinct_points_on_line a b AB /\ distinct_points_on_line b c BC /\
   distinct_points_on_line b f BF /\
   ~ on_line c AB /\ ~ on_line f AB /\ ~ same_side c f AB /\
@@ -117,8 +117,8 @@ Proof.
   euclid_apply (proposition_17 c a b AC AB BC).
   euclid_apply (fp_facts f g b a FG AB BF AG).
   euclid_apply (fp_facts d e b c DE BC BD CE).
-  euclid_apply (right_obtuse_split c b a d BC AB BD).
-  euclid_apply (right_obtuse_split a b c f AB BC BF).
+  euclid_apply (right_acute_sum c b a d BC AB BD).
+  euclid_apply (right_acute_sum a b c f AB BC BF).
   euclid_apply (proposition_14 b a c g AB AC AG).
   euclid_apply (line_from_points a d) as AD.
   euclid_apply (line_from_points f c) as FC.
@@ -172,8 +172,8 @@ Proof.
      side of bd and on b's side of ce. *)
   euclid_apply (proposition_17 c a b AC AB BC).
   euclid_apply (proposition_17 b a c AB AC BC).
-  euclid_apply (right_obtuse_split c b a d BC AB BD).
-  euclid_apply (right_obtuse_split b c a e BC AC CE).
+  euclid_apply (right_acute_sum c b a d BC AB BD).
+  euclid_apply (right_acute_sum b c a e BC AC CE).
   (* al parallel to bd, meeting de at l and bc at l' *)
   euclid_apply (proposition_31 a b d BD) as AL.
   euclid_apply (not_intersects_sym AL BD).
@@ -226,7 +226,7 @@ Qed.
 
 End Prop47.
 
-Print Assumptions right_obtuse_split.
+Print Assumptions right_acute_sum.
 Print Assumptions p47_half.
 Print Assumptions p47_between.
 Print Assumptions proposition_47_tri.

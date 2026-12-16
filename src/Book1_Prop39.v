@@ -3,7 +3,8 @@
     "Equal triangles which are on the same base and on the same side are
     also in the same parallels."
 
-    Port of LeanEuclid's Book/Prop39.lean: suppose ad meets bc; through a
+    Port of LeanEuclid's Book/Prop39.lean, step for step, with the
+    deviations below: suppose ad meets bc; through a
     draw ae parallel to bc (I.31), meeting bd at e; the triangles abc and
     ebc are equal (I.37), so ebc equals dbc, the less the greater,
     unless e = d; then ad is ae, which does not meet bc.

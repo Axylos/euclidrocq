@@ -3,7 +3,8 @@
     "Equal triangles which are on equal bases and on the same side are
     also in the same parallels."
 
-    Port of LeanEuclid's Book/Prop40.lean: suppose ad meets be; through a
+    Port of LeanEuclid's Book/Prop40.lean, step for step, with the
+    deviations below: suppose ad meets be; through a
     draw ag parallel to be (I.31); ag meets de at g; the triangles abc
     and gce are equal (I.38), so dce equals gce, the less the greater,
     unless g = d; then ad is ag, which does not meet be.

@@ -51,7 +51,7 @@ A faithful, synthetic formalization of Euclid in Coq 8.20.1 (opam switch `rocq-e
 
 1. ~~Book I~~ done (2026-12-15).
    - Plan: `docs/PLAN_I34_48.md`, with per-proposition replacements for the banned axioms and design decisions D1–D7.
-   - I.35–41 landed from `drafts/book1_35_41/`. `euclid_cases (A \/ B \/ C)` gives only two goals; nest it.
+   - `euclid_cases (A \/ B \/ C)` gives only two goals; nest it.
    - The previous agent's notes are in HANDOFF §9 "Next" item 1. Key points:
      - Before I.42, add `euclid_apply … as` with 5–8 names and a lemma `exists_point_off_line` to `Tactics.v`. Each `Tactics.v` change means a full rebuild.
      - Add a helper `extend_by` that replaces `extend_point_longer`.
