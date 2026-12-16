@@ -364,7 +364,7 @@ Every edit must pass all of these before it's accepted:
 systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 timeout 600 coqc ...
 ```
 
-Wrappers in the repo: `tools/capped.sh <cmd>` (cap only) and `tools/capped_make.sh [target]` (lock plus cap, for full builds).
+Wrappers in the repo: `tools/capped.sh <cmd>` (4 GB / 10 min per command, inside the 10 GB slice `euclidrocq.slice`) and `tools/capped_make.sh [target]` (lock, `make -j4`, each `coqc` capped via `COQC=tools/capped.sh coqc`). See CLAUDE.md rules 1 and 7.
 
 When several agents share the tree, wrap every full `make` in `flock` on a single lock file, so only one build runs at a time. If a proof step hits the cap, break it into smaller steps (`euclid_assert` the intermediate fact, `euclid_apply` the specific rule); never raise the cap. Peak for Prop. 11 is about 650 MB. `make TIMED=1` doesn't work on this machine (no `/usr/bin/time`).
 

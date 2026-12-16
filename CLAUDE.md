@@ -7,9 +7,9 @@ A faithful, synthetic formalization of Euclid in Coq 8.20.1 (opam switch `rocq-e
 ## Hard rules
 
 1. **Always run Coq under a memory cap.** An uncapped `coqc` once nearly took down the user's 31 GB machine (`mag_linear`'s Fourier–Motzkin can blow up).
-   - `tools/capped.sh coqc -Q src SystemE file.v` caps a single run at 4 GB RAM, no swap, 10-minute timeout.
-   - `tools/capped_make.sh [target]` runs `make` under the cap and a lock. Use it for every build. A full build takes about 7.5 minutes.
-   - Never raise the cap. If a step hits it, break it up: `euclid_assert` intermediate facts, or `euclid_apply` the specific rule.
+   - `tools/capped.sh coqc -Q src SystemE file.v` caps a single run at 4 GB RAM, no swap, 10-minute timeout. Every capped run also sits in the systemd slice `euclidrocq.slice`, capped at 10 GB in total.
+   - `tools/capped_make.sh [target]` runs `make -j4` under a lock, with every `coqc` going through `capped.sh` (so the caps are per file, and the 10-minute timeout no longer limits the whole build). Use it for every build. `JOBS=n` changes the parallelism; keep n × 4 GB within reason, as the 10 GB slice is the hard limit. A clean full build takes about 12 min wall time at -j4 (23 min CPU; Book I is a long dependency chain, so more jobs help little there).
+   - Never raise the caps. If a step hits one, break it up: `euclid_assert` intermediate facts, or `euclid_apply` the specific rule. If a single file nears 10 minutes, split it (helpers into their own file).
    - `make TIMED=1` is broken on this machine (no `/usr/bin/time`).
 2. **No new axioms.**
    - Never add fields to `src/SystemE_Core.v`. If one seems missing or wrong, stop and ask the user.
@@ -32,7 +32,11 @@ A faithful, synthetic formalization of Euclid in Coq 8.20.1 (opam switch `rocq-e
    - Supporting files (`Polygon.v`, `Figures.v`) may use plain tactics, because they need list induction.
    - **Be constructive.** `euclid_cases` splits on point equality, `<` on magnitudes, a known `A \/ B`, or anything when the goal is `False`. `euclid_by_contra` works on point and magnitude equations. For line equality, argue via `area … = 0m` (see `Book1_Prop14.v`).
 6. **Statement deviations from LeanEuclid are allowed only to match Euclid's own definitions**, and must be documented. Example: I.23 adds `CD <> CE`, since Def. I.8 excludes straight angles.
-7. **User preference: one implementation agent at a time.** Research, planning and review subagents can run alongside it. Each agent gets an explicit list of files it owns and must use the capped wrappers.
+7. **Keep rebuilds small** (later books import several books' results, and editing a file recompiles everything that imports it).
+   - **`Tactics.v` is frozen per book.** A tactic extension or hint that a new book needs goes in a new file for that book (e.g. `TacticsII.v`, importing `Tactics`), not in `Tactics.v`, which would rebuild everything.
+   - **Shared helper lemmas go in support files** (like `Polygon.v`, `Book1_Extend.v`), not in proposition files, so later books import small files. Existing helpers to move when first needed: `fp_facts`/`fp_intro`/`fp_diag_*` (`Book1_Prop34.v`), `right_acute_sum` (`Book1_Prop47.v`).
+   - **While iterating, use `.vos`:** `tools/capped_make.sh src/Dep.vos` builds a file's dependencies without re-checking their proofs (seconds), then `tools/capped.sh coqc -vos -Q src SystemE src/File.v`. The full `.vo` build is still the gate before committing.
+8. **User preference: one implementation agent at a time.** Research, planning and review subagents can run alongside it. Each agent gets an explicit list of files it owns and must use the capped wrappers.
 
 ## Status (2026-12-14)
 
