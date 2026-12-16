@@ -10,8 +10,11 @@
 
     [euclid_intros]
       [intros], unfold the abbreviations [distinct_points_on_line],
-      [opposite_sides], [outside_circle], and split conjunctions and
-      existentials in the hypotheses.
+      [opposite_sides], [outside_circle], the parallelogram vocabulary of
+      Polygon.v ([form_parallelogram] (LeanEuclid's formParallelogram),
+      [cquad], [pgram], [parallelogram], [pgram_area_is], [quad_area_ac],
+      [quad_area_bd]), and split conjunctions and existentials in the
+      hypotheses.
 
     [euclid_apply t], [euclid_apply t as x], [euclid_apply t as x y]
       Forward reasoning, as LeanEuclid's [euclid_apply].  [t] is a rule of
@@ -48,6 +51,10 @@
          when both [length x y] and [length y x] occur, one is rewritten
          into the other (segment_symmetric).  [mag_linear] matches atoms
          syntactically, so this is what lets it see that they are equal.
+         Likewise angles ([angle_symm], when the needed disequalities are
+         hypotheses) and areas: a triangle with two equal vertices has
+         area [0m] (metric 6), and when two of the six orders of a
+         triangle occur, one is rewritten into the other (metric 8).
       4. Close by the first of: [assumption]/[contradiction]/[congruence];
          [mag_linear] (linear magnitude reasoning, axiom-free);
          backward proof search [eauto with euclid] over the hint database
@@ -61,7 +68,7 @@
       - Grounding covers only the rules listed in step 2.  Facts from other
         rules (angles, areas, Pasch, triple incidence, ...) must either be
         derivable by the backward search, or be added explicitly with
-        [euclid_apply].  Angle and area symmetries are not normalised.
+        [euclid_apply].
       - The backward search is depth-bounded (eauto 6) and only uses the
         hints registered below; it does no case analysis over diagram
         configurations (no [between_points] / [same_side_pigeon_hole]
@@ -83,6 +90,7 @@
       (see "Case analysis" below). *)
 
 From SystemE Require Export SystemE_Core MagnitudeTactic MagnitudeItauto.
+From SystemE Require Import Polygon.
 
 
 Local Open Scope mag_scope.
@@ -226,7 +234,8 @@ Ltac is_line x := lazymatch type of x with @Line _ => idtac end.
 Ltac euclid_intros :=
   intros;
   repeat (lazymatch goal with |- ~ @eq _ _ _ => fail | |- ~ _ => intro end);
-  unfold form_triangle, form_rectilinear_angle in *;
+  unfold form_triangle, form_rectilinear_angle, form_parallelogram,
+    pgram_area_is, parallelogram, pgram, cquad, quad_area_ac, quad_area_bd in *;
   unfold distinct_points_on_line, opposite_sides, outside_circle,
     line_not_in, circle_not_in in *;
   intros;
@@ -424,6 +433,47 @@ Ltac euclid_normalize :=
                      rewrite e in * ]
          end.
 
+(** Areas.  [area_perm x y z p q r]: a proof of [area x y z = area p q r]
+    when (p, q, r) is one of the five other orders of (x, y, z)
+    (§3.5 metric 8: [area_symm_1], [area_symm_2]; Polygon.v's
+    [area_swap12]).  Syntactic, like the rest of the normalisation. *)
+Ltac area_perm x y z p q r :=
+  lazymatch constr:((p, q, r)) with
+  | (x, z, y) => constr:(area_symm_2 x y z)
+  | (y, x, z) => constr:(area_swap12 x y z)
+  | (z, x, y) => constr:(area_symm_1 x y z)
+  | (y, z, x) => constr:(eq_sym (area_symm_1 y z x))
+  | (z, y, x) => constr:(eq_trans (area_swap12 x y z) (area_symm_1 y x z))
+  end.
+
+(** Degenerate triangles (two equal vertices) have area 0 (metric 6),
+    and when two orders of the same triangle occur, the later-found one
+    is rewritten into the other, everywhere.  [mag_linear] then sees one
+    atom per triangle. *)
+Ltac euclid_normalize_area :=
+  repeat match goal with
+         | |- context [area ?x ?x ?y] => rewrite (degenerated_area x y)
+         | H : context [area ?x ?x ?y] |- _ => rewrite (degenerated_area x y) in H
+         | |- context [area ?x ?y ?x] => rewrite (area_symm_1 x y x)
+         | H : context [area ?x ?y ?x] |- _ => rewrite (area_symm_1 x y x) in H
+         | |- context [area ?y ?x ?x] => rewrite (area_symm_1 y x x)
+         | H : context [area ?y ?x ?x] |- _ => rewrite (area_symm_1 y x x) in H
+         end;
+  repeat match goal with
+         | H : context [area ?x ?y ?z] |- _ =>
+             match goal with
+             | _ : context [area ?p ?q ?r] |- _ =>
+                 let e := area_perm x y z p q r in rewrite <- e in *
+             | |- context [area ?p ?q ?r] =>
+                 let e := area_perm x y z p q r in rewrite <- e in *
+             end
+         | |- context [area ?x ?y ?z] =>
+             match goal with
+             | |- context [area ?p ?q ?r] =>
+                 let e := area_perm x y z p q r in rewrite <- e
+             end
+         end.
+
 (** Substitute point, line and circle equations between variables. *)
 Ltac euclid_subst :=
   repeat match goal with
@@ -435,7 +485,7 @@ Ltac euclid_subst :=
 Ltac euclid_prepare :=
   euclid_subst; euclid_saturate;
   repeat (euclid_merge_lines; euclid_subst; euclid_saturate);
-  euclid_normalize.
+  euclid_normalize; euclid_normalize_area.
 
 (** * Relevance filter for magnitude goals
 
@@ -494,6 +544,12 @@ Ltac euclid_normalize_goal :=
                  assert_fails (idtac; match goal with _ : context [angle x y z] |- _ => idtac end);
                  first [ rewrite (angle_symm x y z ltac:(neq_proof x y) ltac:(neq_proof x z))
                        | rewrite <- (angle_symm z y x ltac:(neq_proof z y) ltac:(neq_proof z x)) ]
+             end
+         | |- context [area ?x ?y ?z] =>
+             match goal with
+             | _ : context [area ?p ?q ?r] |- _ =>
+                 assert_fails (idtac; match goal with _ : context [area x y z] |- _ => idtac end);
+                 let e := area_perm x y z p q r in rewrite e
              end
          end.
 
@@ -706,6 +762,29 @@ Tactic Notation "euclid_apply" constr(t) "as" ident(x) ident(y) ident(z) ident(w
   euclid_pose t ltac:(fun H =>
     let H' := fresh "H" in destruct H as [x [y [z [w H']]]]; euclid_split H').
 
+Tactic Notation "euclid_apply" constr(t) "as" ident(x) ident(y) ident(z) ident(w)
+    ident(x5) :=
+  euclid_pose t ltac:(fun H =>
+    let H' := fresh "H" in destruct H as [x [y [z [w [x5 H']]]]]; euclid_split H').
+
+Tactic Notation "euclid_apply" constr(t) "as" ident(x) ident(y) ident(z) ident(w)
+    ident(x5) ident(x6) :=
+  euclid_pose t ltac:(fun H =>
+    let H' := fresh "H" in
+    destruct H as [x [y [z [w [x5 [x6 H']]]]]]; euclid_split H').
+
+Tactic Notation "euclid_apply" constr(t) "as" ident(x) ident(y) ident(z) ident(w)
+    ident(x5) ident(x6) ident(x7) :=
+  euclid_pose t ltac:(fun H =>
+    let H' := fresh "H" in
+    destruct H as [x [y [z [w [x5 [x6 [x7 H']]]]]]]; euclid_split H').
+
+Tactic Notation "euclid_apply" constr(t) "as" ident(x) ident(y) ident(z) ident(w)
+    ident(x5) ident(x6) ident(x7) ident(x8) :=
+  euclid_pose t ltac:(fun H =>
+    let H' := fresh "H" in
+    destruct H as [x [y [z [w [x5 [x6 [x7 [x8 H']]]]]]]]; euclid_split H').
+
 (** [euclid_assert P]: LeanEuclid's [euclid_assert]; [P] is proved by
     [euclid_finish] and added to the context. *)
 Tactic Notation "euclid_assert" constr(P) :=
@@ -917,6 +996,33 @@ Proof.
   euclid_finish.
 Qed.
 
+(** Every line misses some point: the apex of the equilateral triangle
+    on two of its points (Euclid's I.1 construction) is off it, since
+    three points of a line with all three distances equal is impossible
+    (one of them is between the other two). *)
+Lemma exists_point_off_line : forall (L : Line),
+  exists p : Point, ~ on_line p L.
+Proof.
+  intros L.
+  destruct (exists_distincts_points_on_line L nil nil nil) as [a [Ha _]];
+    [intros M []|].
+  destruct (exists_distincts_points_on_line L (a :: nil) nil nil)
+    as [b [Hb [Hab _]]]; [intros M []|].
+  assert (b <> a) by (apply Hab; left; reflexivity).
+  euclid_apply (circle_from_points a b) as α.
+  euclid_apply (circle_from_points b a) as β.
+  euclid_apply (intersection_circles α β) as c.
+  euclid_apply (point_on_circle_onlyif a b c α).
+  euclid_apply (point_on_circle_onlyif b a c β).
+  exists c. intro Hc.
+  euclid_apply (between_points a b c L).
+  euclid_cases (between a b c \/ between b a c \/ between a c b).
+  - euclid_apply (between_if a b c). euclid_finish.
+  - euclid_cases (between b a c \/ between a c b).
+    + euclid_apply (between_if b a c). euclid_finish.
+    + euclid_apply (between_if a c b). euclid_finish.
+Qed.
+
 (** LeanEuclid: exists_point_opposite. *)
 Lemma exists_point_opposite : forall (L : Line) (b : Point),
   ~ on_line b L -> exists a : Point, opposite_sides a b L.
@@ -924,6 +1030,53 @@ Proof.
   euclid_intros.
   euclid_apply (exists_distinct_point_opposite_side L b nil nil nil) as a.
   exists a.
+  euclid_finish.
+Qed.
+
+(** LeanEuclid: exists_distincts_points_on_line, with lines to avoid
+    (the paper's §3.3 points 2 with "[distinct from M and N]").  The
+    membership side conditions of the avoid-lists are discharged by hand,
+    since [euclid_finish] does not reason about [List.In]. *)
+Lemma exists_point_on_line_off : forall (L M N : Line),
+  L <> M -> L <> N -> exists a : Point, on_line a L /\ ~ on_line a M /\ ~ on_line a N.
+Proof.
+  intros L M N HM HN.
+  destruct (exists_distincts_points_on_line L nil (M :: N :: nil) nil) as [a [Ha [_ [Hl _]]]].
+  - intros K [E|[E|[]]]; subst; assumption.
+  - exists a. split; [exact Ha|split].
+    + apply Hl. left. reflexivity.
+    + apply Hl. right. left. reflexivity.
+Qed.
+
+(** A line M crossing L at h has a point on a's side of L.  This is
+    LeanEuclid's extra construction axiom [point_on_line_same_side], here
+    proved: of a point of M off L and its reflection through h, one is on
+    a's side ([same_side_pigeon_hole]). *)
+Lemma exists_point_on_line_same_side : forall (L M : Line) (a h : Point),
+  on_line h L -> on_line h M -> L <> M -> ~ on_line a L ->
+  exists e : Point, on_line e M /\ same_side e a L.
+Proof.
+  euclid_intros.
+  euclid_apply (exists_point_on_line_off M L L) as e0.
+  euclid_apply (extend_point M e0 h) as e1.
+  euclid_apply (same_side_pigeon_hole e0 e1 a L).
+  euclid_cases (same_side e0 a L \/ same_side e1 a L).
+  - exists e0. euclid_finish.
+  - exists e1. euclid_finish.
+Qed.
+
+(** Two distinct lines with a common point intersect (a point of M off
+    L and its extension through the common point are on opposite sides
+    of L: [intersection_lines_opposing]).  With [intersection_lines] this
+    gives the symmetry of [intersects_line] for distinct lines, LeanEuclid's
+    extra axiom [intersection_symm]. *)
+Lemma common_point_intersects : forall (L M : Line) (p : Point),
+  L <> M -> on_line p L -> on_line p M -> intersects_line L M.
+Proof.
+  euclid_intros.
+  euclid_apply (exists_point_on_line_off M L L) as q.
+  euclid_apply (extend_point M q p) as r.
+  euclid_apply (intersection_lines_opposing q r L M).
   euclid_finish.
 Qed.
 
