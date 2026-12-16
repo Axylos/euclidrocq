@@ -402,7 +402,7 @@ When several agents share the tree, wrap every full `make` in `flock` on a singl
   5. tries, in order: `mag_linear` → `solve [eauto with euclid]` → `congruence` → `mag_tauto`
 
 **Known limits:**
-- Only a few rules are applied automatically. Angle and area symmetries, Pasch and triple incidence are reached only through a shallow `eauto`.
+- Only a few rules are applied automatically. Area vertex orders and degenerate triangles are normalised (`euclid_normalize_area`); angle symmetries, Pasch and triple incidence are reached only through a shallow `eauto`.
 - There are no case splits over diagram configurations.
 - Equality of lines and circles goes no further than `congruence`.
 - There is no z3 unsat-core step yet.

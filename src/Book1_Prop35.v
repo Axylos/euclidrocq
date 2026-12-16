@@ -23,8 +23,10 @@
     angle dab is the angle eab ([equal_angles]).
 
     35' (LeanEuclid's variant, without the order of a, d, e, f) is split
-    as LeanEuclid does, by contradiction on the area equation (so the
-    case splits are constructive):
+    by contradiction on the area equation (so the case splits are
+    constructive).  Deviation: LeanEuclid splits on between a d f, then
+    a = e, then between e f a; here the split is on e = a, then on the
+    side of ab that e is on, which needs fewer betweenness facts:
       - e = a: then f = d (same ray, same length), and the two sums are
         the two diagonal decompositions of one parallelogram (Polygon.v's
         theorem [parallelogram_area]);
