@@ -44,7 +44,7 @@ A faithful, synthetic formalization of Euclid in Coq 8.20.1 (opam switch `rocq-e
 | Polygons / rectilinear figures | `src/Polygon.v`, `src/Figures.v`. Area uniqueness is proved only for 3–4 vertices; 5+ is deliberately left open (De Zolt; not needed for I.45) |
 | Arcs (for Book III) | `src/Arcs.v` (separate class `SystemEArcs`) plus `model/Arcs.v`; design in `docs/ARCS.md` |
 | Book V | V.1–25 done (`src/BookV/`) |
-| Books VII–IX | All of VII; VIII.1–27; IX.1–20 and IX.36. **`src/Numbers/BookIX_21_35.v` is unfinished**: it doesn't compile and isn't in `_CoqProject` |
+| Books VII–IX | **All of Books VII, VIII and IX** (IX.21–35 in `src/Numbers/BookIX_21_35.v`, done 2026-12-15) |
 | Solids (XI–XIII) | Design only (`docs/SOLIDS.md`) |
 
 ## Next steps, in order
@@ -59,7 +59,7 @@ A faithful, synthetic formalization of Euclid in Coq 8.20.1 (opam switch `rocq-e
      - I.46–48 need a new `src/Squares.v`.
    - Expect I.35, I.43–45 and I.47 to be the hardest. Their goals have many triangle areas, so keep steps small (memory cap).
    - Append new files to `_CoqProject` after the last Book1 line, then run `coq_makefile -f _CoqProject -o Makefile`.
-2. **Next: finish `BookIX_21_35.v`** (IX.21–35, even and odd), then register it in `_CoqProject` among the `src/Numbers/` lines.
+2. ~~Finish `BookIX_21_35.v`~~ done (2026-12-15).
 3. Then, from HANDOFF §7: Book II (rectangle contained by two lines, square on a line, proved well-defined via I.34/I.46), Book III with arcs, and so on.
 
 ## After each change (gates)
